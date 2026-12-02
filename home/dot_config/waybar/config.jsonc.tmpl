@@ -278,7 +278,21 @@
         "on-click": "~/.local/bin/wifi pick",
         "on-click-right": "~/.local/bin/wifi edit"
     },
+    // bat/adapter fest benennen: Ohne sie liest das Modul bei jedem Tick ALLE
+    // Eintraege in /sys/class/power_supply, auch die Akkus von Bluetooth-
+    // Tastatur und -Maus (hid-*-battery, hidpp_battery_*). Die verschwinden
+    // und erscheinen beim Schlafen/Reconnect; trifft der Lesezugriff so einen
+    // halben Eintrag, wirft refreshBatteries() eine Exception, die Waybar
+    // 0.15 nicht faengt -> SIGABRT, Bar weg (02.12.2026, auch schon 28.10.).
+    // Mit gesetztem Namen werden alle anderen Eintraege vorher uebersprungen.
+    // Die Namen ermittelt chezmoi beim Rendern aus /sys des jeweiligen
+    // Rechners (bevorzugt BAT0 bzw. AC0); ohne Akku (Desktop) bleibt BAT0
+    // stehen, das Modul findet nichts und blendet sich aus.
+{{- $bat := "BAT0" }}{{ range (list "BAT2" "BAT1" "BAT0") }}{{ if stat (printf "/sys/class/power_supply/%s" .) }}{{ $bat = . }}{{ end }}{{ end }}
+{{- $ac := "AC0" }}{{ range (list "ADP1" "ADP0" "ACAD" "AC1" "AC" "AC0") }}{{ if stat (printf "/sys/class/power_supply/%s" .) }}{{ $ac = . }}{{ end }}{{ end }}
     "battery": {
+        "bat": "{{ $bat }}",
+        "adapter": "{{ $ac }}",
         "format": "Bat {capacity}%",
         "format-charging": "Bat {capacity}% +",
         "states": {
