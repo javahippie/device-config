@@ -3188,7 +3188,11 @@ Im Repo:
   `cups-filters-driverless`, `cups-ipptool`, `avahi`, `avahi-tools`, `nss-mdns`,
   `sane-airscan`, `sane-backends`.
 - `bootstrap.sh`: aktiviert `avahi-daemon.service` + `cups.service` und verdrahtet
-  nss-mdns per `authselect enable-feature with-mdns4`.
+  nss-mdns per `authselect enable-feature with-mdns4` **und** `with-mdns6`
+  (zusammen ergibt das `mdns_minimal`). mdns6 ist nötig, weil manche Geräte ihren
+  `.local`-Namen nur mit IPv6-Link-Local-Adresse annoncieren — z. B. der HP
+  OfficeJet Pro 7740 im Coworking; ohne mdns6 scheitert `lpadmin -v dnssd://…`
+  mit „Name or service not known“.
 - `flatpaks.txt`: `org.gnome.SimpleScan` als Scan-Frontend.
 - `dot_local/share/flatpak/overrides/org.onlyoffice.desktopeditors`: cups-Socket
   für die Office-Sandbox (s. unten, das ist kein Detail).

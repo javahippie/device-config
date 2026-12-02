@@ -173,8 +173,15 @@ echo "==> nss-mdns verdrahten (.local-Auflösung für glibc)"
 # sobald systemd-resolved erreichbar ist (und das ist es hier immer).
 #
 # Idempotent: enable-feature auf ein bereits aktives Feature ist ein No-op.
-# Kein with-mdns6 — auf einem IPv4-Netz kostet das nur zusätzliche Timeouts.
+#
+# with-mdns6 zusätzlich: Manche Geräte annoncieren ihren .local-Namen NUR mit
+# IPv6-Link-Local-Adresse (z. B. der HP OfficeJet Pro 7740 im Coworking — er
+# hat zwar IPv4, meldet aber per mDNS nur fe80::…). Mit nur mdns4_minimal
+# scheitert dann `lpadmin -v dnssd://…` mit "Name or service not known".
+# Sind beide Features aktiv, schreibt authselect `mdns_minimal` (v4+v6) an
+# dieselbe Stelle vor `resolve`.
 sudo authselect enable-feature with-mdns4
+sudo authselect enable-feature with-mdns6
 
 echo "==> minikube (kein dnf-Paket, offizielle Empfehlung: Binary statt Repo)"
 if ! command -v minikube >/dev/null 2>&1; then
